@@ -86,6 +86,14 @@ cash).
 
 ### 1a. Preflop R-loop calibration laps (design 07)
 
+- **Revisit mtt34 and shorter after the ante fix (717e59e, 2026-11-28).**
+  Their R tables were calibrated against line tables solved 1bb short
+  behind (see 1b); the error grows as stacks shorten (≈10% of the stack
+  behind at 13bb), so R may have moved for mtt34, mtt21, mtt13 (and every
+  rung below). mtt89/mtt55 need no recheck. Plan: regenerate each rung's
+  line store under the new hashes (needed for lookup anyway), run
+  `calibrate-r.py --prior` on it against the landed R, and start a lap only
+  where the residual is over 0.02. mtt13 (landed at 0.0236) first.
 - **mtt13: LANDED 2026-11-27 on lap 3, above the bar.** Laps 1-3 measured
   0.051 / 0.030 / 0.0236 (bar 0.02); the line model can't reach 0.02
   (best 0.022), and the leftover is low-weight IP trash offsuits. Landed as
@@ -350,7 +358,8 @@ shortcuts with a named ceiling; do not "fix" unasked. Grouped:
   The `--out` pointed at the served store, so a re-enabled unit would write
   a quarter-manifest straight into it. Never stride on a single box.
 - **Merge the converged mtt34 lap-3 and mtt21 lap-4 stores into the served
-  store.** `mtt34-lap3/mtt34_*` (844 GB) and `mtt21-lap4/mtt21_*` (630 GB)
+  store.** Moot since the ante fix (717e59e): their hashes no longer match;
+  regenerate instead (1a, first item). `mtt34-lap3/mtt34_*` (844 GB) and `mtt21-lap4/mtt21_*` (630 GB)
   on the bulk store, 10 dirs x 1,757 files each
   (1,755 jsonl + 2 headers, e.g. `header-054c60f2.json` +
   `header-086cf100.json` in `mtt34_f-f-f-f-c-x`), header ranges match
