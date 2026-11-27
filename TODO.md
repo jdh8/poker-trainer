@@ -15,16 +15,17 @@ through P12 are all done. CLI drills (`pot-odds`, `texture`, `gto`, `range`,
 (`solve-gen gen|solve|tables|serve`, protocol v2); the reach-pruned table
 store with suit-isomorphic lookup (design 08); the preflop MCCFR solver plus
 32 solved rulesets (design 07); the per-ruleset R-loop converged and landed
-for mtt89, mtt55, mtt34, mtt21; the value net at 1.8-3.4% pot on all five
+for mtt89, mtt55, mtt34, mtt21 (mtt13 landed 2026-11-27 at 0.024, above the
+bar, see 1a); the value net at 1.8-3.4% pot on all five
 curated formations (design 09, parked); the Pages flop lookup with the
 release-asset transport (design 10). The curated all-1755 table tier and the
 texture-25 / starter-8 solution library are complete.
 
-Halted: the mtt13 R-loop (lap 2 died at 879/17,550 flops), every further
-R-loop rung, the half-built cash89 line tier, the never-started hu34 tiers,
-the cash chart re-calibration, and all value-net follow-ups. Two converged
-MTT table stores (mtt34, mtt21) are on disk but not yet merged into the
-served store. The web's preflop charts and Pages table asset are stale. The
+Halted: every further R-loop rung, the half-built cash89 line tier, the
+never-started hu34 tiers, the cash chart re-calibration, and all value-net
+follow-ups. Three landed MTT table stores (mtt34, mtt21, mtt13) are in the
+cold archive (2026-11-27) but not yet merged into the served store.
+The web's preflop charts and Pages table asset are stale. The
 two fleet-era `poker-worker@` units were disabled 2026-11-07 (section 4,
 first item); their stride drop-ins are inert but still exist.
 
@@ -85,29 +86,13 @@ cash).
 
 ### 1a. Preflop R-loop calibration laps (design 07)
 
-- **mtt13 lap 2: rerun, calibrate, land or interpolate.** Lap-1 verdict
-  (2026-11-06): NOT converged. Residual |G13-R21_4| = 0.051 (OOP 0.040, IP
-  0.060; bar 0.02); chart-space TV 0.162 vs 0.025 seed noise (6.5x), so
-  mtt13 cannot land on mtt21's R; R compresses toward 1 at 13bb. Lap-1
-  outputs are on the dev box in the lap tooling kept outside the repo
-  (`mtt13-lap1/{chart,chart-g13,chart-seed2,g13_r1_table.rs,g13_r1_calibration.json,resid.py,resid.txt,chartdiff-g13.txt,chartdiff-seed2.txt,macro.txt,calib.log}`).
-  Lap-2 R = R21_4 + 0.55 (G13-R21_4), step 0.028, is the staged lap-2 R
-  table (kept outside the repo; md5 7bad8431, confirmed;
-  `mtt13-lap2/{r_table.rs,step.py,step.txt}`); its run on the former worker
-  fleet died at 879/17,550 flops and that output is lost. Order of a rerun
-  matters: (1) install the staged R as
-  `crates/preflop-gen/src/r_table_mtt13.rs` plus an `"mtt13"` arm in
-  `icm::r_table` (`crates/preflop-gen/src/icm.rs:100-102` has arms only for
-  mtt21/34/55 and falls through to mtt89's `r_table::R_TABLE`); (2) re-solve
-  the mtt13 chart with it (~15 min, idle-run); (3) only then run
-  `manifests/lines-mtt13.toml` (~2 weeks on the dev box) into a lap dir, otherwise
-  the lap solves under mtt89's R; (4) `scripts/calibrate-r.py --prior`
-  (kappa 0.005), residual vs R13_2, chart diff vs lap 1 and seed noise; (5)
-  land like 3a62047 (chart to `data/preflop/mtt13/`, design 07 entry, hash
-  check, DoD). If still not converged, laps 1-2 bracket: interpolate with the
-  mtt21 lap-4 line model. One-box driver template: the dev-box driver script
-  in a local lap worktree (the dev box's share of mtt34 lap 2, `systemd-run
-  --user`, 1x16t idle-run, `--max-mem 44`); drop its `--stride 2 --offset 0`.
+- **mtt13: LANDED 2026-11-27 on lap 3, above the bar.** Laps 1-3 measured
+  0.051 / 0.030 / 0.0236 (bar 0.02); the line model can't reach 0.02
+  (best 0.022), and the leftover is low-weight IP trash offsuits. Landed as
+  is (user's call); design 07 records it as a caveat. The lap-3 store
+  (17,550 flops) is the mtt13 line store, in the cold archive with the
+  other finished laps (2026-11-27); merge it into the served store like
+  mtt34/mtt21's.
 - **Lap driver bug (prerequisite for any rerun).** The driver's "tables done"
   line counts jsonl files and never `wait`s on worker PIDs: the mtt13 lap-2
   run exited 0 with all 8 workers dead. Add `wait $pid` + exit checks. Where
@@ -136,6 +121,10 @@ cash).
   1-5 laps of ~17,550 flops + calibration. Depth moves R measurably
   (|G34-G55| 0.043, |G21-G34| 0.031, |G13-G21| 0.049), so rungs cannot be
   pooled; short rungs are push/fold-dominated and may end in one lap.
+  **Caveat (mtt13):** every rung under 20bb (mtt8, mtt5, mtt-hu{13,8,5,3},
+  the short cash rungs) will likely stall just above 0.02 on low-weight
+  boundary cells, as mtt13 did. Land once the line model can't reach the
+  bar, and record the residual and chart TV (design 07 Caveats).
 - **Cash rulesets (all 17 cash*/cash-hu*) still ground on the old
   uncalibrated charts.** The 2026-09-28 calibrated re-solve is parked on
   branch `calibrated-charts` (7a94edf) with full exports
@@ -146,7 +135,7 @@ cash).
   cash89 10 + cash-hu34 6 lines, ~40k flops). Decide a stopping rule first,
   or document that cash stays on old charts permanently.
 - **Nearest-deeper-rung R fallback** (`icm.rs:96`, ponytail): small code
-  change (mtt13 -> mtt21 -> ...), but it changes the R un-lapped rungs solve
+  change (mtt8 -> mtt13 -> ...), but it changes the R un-lapped rungs solve
   under, so land only together with a re-solve.
 - **Deep-rung convergence check.** Doc 07 Caveats, Convergence bullet
   (07:542-557): push cash55/89/144 beyond the 1G-hand budget if
@@ -186,8 +175,7 @@ both stale (section 5); on the dev box run unstrided, all-1755 is done.
   (`lines-cash-hu34.toml` 6 lines, `lines-mtt-hu34.toml` 4 lines); the old
   fleet-store copies were foreign-hash and are unreachable. ~17,550 solves total;
   mtt-hu34 should get its own R first. mtt-hu34 outranks cash-hu34.
-- **mtt13 (and later mtt8/mtt5) line stores** only materialise once their
-  R-loops converge (1a).
+- **mtt8/mtt5 line stores** only materialise once their R-loops land (1a).
 - **Curated tier never got the <=2-button sizing map** (712dc31):
   `src/texture.rs:73` `specialize()` skips formations without `:` so curated
   hashes stay valid. Upgrade = drop the guard and regen all-1755 for the five
@@ -451,8 +439,7 @@ shortcuts with a named ceiling; do not "fix" unasked. Grouped:
 - `docs/design/02-solution-library.md:3-4,66-69`: says all-1755 has no
   manifest (it does) and `export-range` is unbuilt (it is: `src/main.rs:353`,
   `src/ground.rs:41`).
-- `docs/design/07-preflop-solver.md`: no mtt13 entry (lap-1 verdict 0.051,
-  chart-space check, staged lap-2 R, all in 1a); 07:515 still describes laps
+- `docs/design/07-preflop-solver.md`: 07:515 still describes laps
   on the former worker fleet at 8 jobs x 64 threads (~400 flops/h, ~2 days
   per lap): that fleet is gone, the user had moved to 8x32, and the only box
   is the dev box at 76 s/flop (15-16 days per lap).

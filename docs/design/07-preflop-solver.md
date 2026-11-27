@@ -503,6 +503,25 @@ deliberately changed. Custom local rulesets are gitignored wholesale.
   laps bracket the fixed point, interpolating between them beats another
   α step. R21₄ is `r_table_mtt21.rs`, and its chart is `data/preflop/mtt21`.
 
+  **mtt13 laps 1-3 (2026-11-06..11-27): landed on R13₃ above the bar.**
+  The lines are `manifests/lines-mtt13.toml`. Lap 1 warm-started from R21₄
+  and measured 0.051 (G13 sits 0.049 from G21: R compresses toward 1 at
+  13bb), so mtt13 gets its own key. Lap 2 took α = 0.55 (step 0.028) and
+  measured 0.030. Lap 3 took α = 0.55 again (step 0.016) and measured
+  **0.0236** (OOP 0.017, IP 0.029; unshrunk 0.027; 0.021 under lap 2's
+  weights). The gain along the step is −0.16, and the residual direction
+  rotates (cos 0.46 between laps 2 and 3). The line-model zero sits at
+  t = 0.71 between R13₂ and R13₃ but predicts 0.022, so no point on the line
+  clears 0.02. What is left is IP trash offsuits (83o, 94o, 93o, 92o) at
+  ~2% weight each, whose G moved +0.13 between laps while their R moved
+  +0.05: the boundary-cell jump of mtt89 lap 3, and not a fixed point to
+  chase. **Landed as is (user's call, 2026-11-27).** Expect another lap to
+  buy ≈ 0.002 for a full 17,550-flop rebuild. The chart is not settled: lap
+  2 → 3 moved it by collapsed TV 0.079 (lap 1 → 2: 0.113; seed noise
+  0.025), mostly the opening fringe (76s, 54s, 62s, 85s at the first
+  four seats). Treat mtt13's fringe opens as ±1 lap of noise. R13₃ is
+  `r_table_mtt13.rs`, and its chart is `data/preflop/mtt13`.
+
   **Plan (agreed 2026-10-14).**
   1. **mtt89 first, the flagship.** Iterate full laps calibrated on mtt89's
      own ten lines only: re-solve the mtt89 chart under R_k, rebuild the
@@ -519,6 +538,13 @@ deliberately changed. Custom local rulesets are gitignored wholesale.
      warm-started from the R its deeper neighbour converged to and lapped on
      its own lines the same way. Short rungs are push/fold-dominated, so R
      barely enters their charts; one lap that doesn't move them ends them.
+     mtt13 showed the opposite failure: the residual flattens just above
+     0.02 (0.051 → 0.030 → 0.024) because low-weight boundary cells jump
+     rather than converge. Expect the same on every rung under 20bb
+     (mtt8, mtt5, mtt-hu{13,8,5,3}, and the short cash rungs). mtt21, the
+     shortest rung that converged, measured 0.015. Once a lap's line model
+     can't reach the bar and the leftover sits in cells under ~3% weight,
+     land the lap and record the residual and chart movement (Caveats).
   3. **Cash after MTT**, the same way, on its own R.
 
   R is keyed by ruleset (since mtt55 lap 2): `icm::r_table` maps a ruleset
@@ -576,6 +602,12 @@ deliberately changed. Custom local rulesets are gitignored wholesale.
 - R-factor terminal valuation is calibrated heads-up only (see above); the
   multiway decay is a heuristic, a class's R is one number across pot types and
   SPRs, and per-hero R without joint normalization is not exactly zero-sum.
+- The R-loop's ≤ 0.02 stop rule is a target, not a guarantee. mtt13
+  landed at 0.024, and its chart still moves 0.08 TV per lap at the
+  opening fringe (see the mtt13 entry). Every rung under 20bb is likely
+  to stall the same way, on boundary cells whose realization jumps at the
+  defend threshold (mtt21 converged at 0.015; mtt13 did not). A landed rung records its final residual and
+  lap-over-lap chart TV in its lap entry.
 - Tournament charts want per-seat stacks and future-game considerations
   eventually; the ladder of uniform-stack solves is the shipped
   approximation.
