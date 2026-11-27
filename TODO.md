@@ -155,9 +155,20 @@ cash).
 
 Current store (the bulk-store directory behind the `data/tables` symlink):
 curated srp-*/3bp-* complete (1,779 jsonl each incl. 24 manifest-order
-twins); mtt89 10/10, mtt55 10/10, cash-hu55 7/7 complete under current hashes
-(every grounded dir carries the two post-712dc31 sizing-map headers, so the
-earlier "regen of lines-{cash-hu55,cash89,mtt89} pending" note is closed).
+twins); cash-hu55 7/7 complete under current hashes (every grounded dir
+carries the two post-712dc31 sizing-map headers, so the earlier "regen of
+lines-{cash-hu55,cash89,mtt89} pending" note is closed). mtt89 10/10 and
+mtt55 10/10 are complete under the **pre-2026-11-28 hashes** (next bullet).
+
+- **Every MTT line store is stale since the 2026-11-28 ante fix.**
+  `line_commitment_bb` used to subtract the 1bb ante from both flop players'
+  stacks, but preflop-gen bets every seat from the full post-ante `stack_bb`,
+  so every grounded MTT table was solved 1bb short behind (and non-BB lines
+  at 8bb went negative). The fix moves the hash of every `mtt*:<line>`
+  config: the mtt89/mtt55 stores (~1.6 TB) and the landed mtt34/mtt21/mtt13
+  lap stores are no longer found. Content differs by 1bb behind: negligible
+  at 55-89bb, material at 21bb and below. Regenerate per rung as compute
+  allows, short rungs first; cash rungs (`ante_bb = 0`) are unaffected.
 Every `manifests/lines-*.toml` header still says "Fannable across the box
 fleet (--stride/--offset ...)" and "Queue AFTER manifests/all-1755.toml":
 both stale (section 5); on the dev box run unstrided, all-1755 is done.
@@ -314,7 +325,7 @@ shortcuts with a named ceiling; do not "fix" unasked. Grouped:
 | `src/tree.rs:400` | `runouts()` on a table walk always live-solves | CPU-minutes per call | synthesize from stored turn children |
 | `src/solution.rs:246`, `:370` | O(n) directory load; `cargo run` shim for solve-gen | fine for curated; no standalone distribution | board-key index; `POKER_TRAINER_SOLVE_GEN` at a packaged binary |
 | `src/main.rs:536` | tables-web EV as i16 centi-bb | saturates at 327 bb (fine to 144bb) | deci-bb or f16 for deeper rulesets |
-| `src/preflop.rs:371`, `:404`, `:531`, `:547` | class-level reach/line mass (no blockers, no cross-seat correlation); flat ante, equal stacks; pruned continuation can look like a flop close on the starter tier | rankings approximate; starter tier misreports rare lines | combo-level reach; per-seat commitment; regen `charts.jsonl` (~15 min/ruleset) |
+| `src/preflop.rs:371`, `:404`, `:531`, `:547` | class-level reach/line mass (no blockers, no cross-seat correlation); equal stacks; pruned continuation can look like a flop close on the starter tier | rankings approximate; starter tier misreports rare lines | combo-level reach; per-seat commitment; regen `charts.jsonl` (~15 min/ruleset) |
 | `src/bin/flop-equity.rs:8` | brute-force pair loop (~600M compares) | seconds per flop | sort-by-rank counting if run over many flops |
 | `crates/preflop-gen/src/game.rs:84`, `:102`, `:266`, `:373` | uniform stacks; one squeeze size; public-state infoset merge (imperfect recall); raise-over-limpers reuses open menu | no all-in-for-less; chart nuance in squeezed/limped pots | per-seat stacks; wider menu; full-history keys (~3x memory). Any change re-solves 32 charts + moves hashes |
 | `crates/preflop-gen/src/mccfr.rs:11`, `:97` | plain external sampling; sequential batch merge | sample variance; Amdahl | vectorized CFR+ 2-player backend; shard the merge |

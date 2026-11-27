@@ -525,20 +525,19 @@ impl PreflopCharts {
 
     /// Each live player's total preflop commitment (bb) on `line`: the highest
     /// bet-to level reached — both live players matched it to see the flop —
-    /// floored at the big blind, plus any ante. Effective postflop stack is
+    /// floored at the big blind. Effective postflop stack is
     /// [`stack_bb`](Self::stack_bb) minus this (heads-up: `stack − pot/2`; with
-    /// a folded blind's dead money, `stack − raise_to ≠ pot/2`).
-    // ponytail: ante is a flat per-player post; assumes equal starting stacks —
-    // per-seat commitment tracking if we model short-stack/ICM spots.
+    /// a folded blind's dead money, `stack − raise_to ≠ pot/2`). The ante is
+    /// not commitment: `stack_bb` is the post-ante betting stack, the ante is
+    /// dead money in the pot, exactly as preflop-gen plays it (design 07).
+    // ponytail: assumes equal starting stacks — per-seat commitment tracking
+    // if we model short-stack/ICM spots.
     pub fn line_commitment_bb(&self, line: &str) -> f32 {
         let bb = self.cfg_f32("bb").unwrap_or(1.0);
-        let ante = self.cfg_f32("ante_bb").unwrap_or(0.0);
-        let max_to = line
-            .split('-')
+        line.split('-')
             .filter_map(|t| t.strip_prefix('r'))
             .filter_map(|s| s.parse::<f32>().ok())
-            .fold(bb, f32::max);
-        max_to + ante
+            .fold(bb, f32::max)
     }
 
     /// Every two-player action line that closes to a flop, as `(line, pot_bb)`,
@@ -821,7 +820,7 @@ mod tests {
         header.ruleset = "hu".into();
         header.config = serde_json::json!({
             "seats": ["SB", "BB"],
-            "sb": 0.5, "bb": 1.0, "ante_bb": 0.0, "stack_bb": 55.0,
+            "sb": 0.5, "bb": 1.0, "ante_bb": 1.0, "stack_bb": 55.0,
             "rake_rate": 0.05, "rake_cap_bb": 3.0,
         });
         fs::write(
@@ -948,13 +947,14 @@ mod tests {
     }
 
     #[test]
-    fn line_commitment_is_max_bet_to_plus_ante() {
+    fn line_commitment_is_max_bet_to_not_ante() {
         let dir = std::env::temp_dir().join(format!("pt-preflop-commit-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         write_hu_ruleset(&dir);
         let charts = PreflopCharts::load(&dir).unwrap();
         // Highest bet-to level wins; a folded blind is dead money, not commitment,
-        // so a 100bb open-fold-call commits only the raise-to (≠ pot/2).
+        // so a 100bb open-fold-call commits only the raise-to (≠ pot/2). The
+        // ruleset's 1bb ante is dead money too: it never comes off stack_bb.
         assert!((charts.line_commitment_bb("f-f-f-r2.5-f-c") - 2.5).abs() < 1e-6);
         assert!((charts.line_commitment_bb("r2.5-r8-c") - 8.0).abs() < 1e-6);
         assert!((charts.line_commitment_bb("c-x") - 1.0).abs() < 1e-6); // limp: floor at bb
