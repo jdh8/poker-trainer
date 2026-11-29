@@ -520,7 +520,11 @@ deliberately changed. Custom local rulesets are gitignored wholesale.
   2 → 3 moved it by collapsed TV 0.079 (lap 1 → 2: 0.113; seed noise
   0.025), mostly the opening fringe (76s, 54s, 62s, 85s at the first
   four seats). Treat mtt13's fringe opens as ±1 lap of noise. R13₃ is
-  `r_table_mtt13.rs`, and its chart is `data/preflop/mtt13`.
+  `r_table_mtt13.rs`, and its chart is `data/preflop/mtt13`. After the ante
+  fix (717e59e: lines no longer lose 1bb behind), a full re-table measured
+  0.0257 against R13₃ (OOP 0.022, IP 0.029) with the same residual
+  direction (cos 0.94), and the fix itself moved G by 0.0087. R13₃ kept,
+  no lap 4 (user's call, 2026-11-30).
 
   **Plan (agreed 2026-10-14).**
   1. **mtt89 first, the flagship.** Iterate full laps calibrated on mtt89's

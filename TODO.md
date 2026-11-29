@@ -93,14 +93,17 @@ cash).
   rung below). mtt89/mtt55 need no recheck. Plan: regenerate each rung's
   line store under the new hashes (needed for lookup anyway), run
   `calibrate-r.py --prior` on it against the landed R, and start a lap only
-  where the residual is over 0.02. mtt13 (landed at 0.0236) first.
+  where the residual is over 0.02. mtt13 DONE 2026-11-30 (below); mtt34
+  re-table in flight since 2026-11-30; mtt21 next.
 - **mtt13: LANDED 2026-11-27 on lap 3, above the bar.** Laps 1-3 measured
   0.051 / 0.030 / 0.0236 (bar 0.02); the line model can't reach 0.02
   (best 0.022), and the leftover is low-weight IP trash offsuits. Landed as
-  is (user's call); design 07 records it as a caveat. The lap-3 store
-  (17,550 flops) is the mtt13 line store, in the cold archive with the
-  other finished laps (2026-11-27); merge it into the served store like
-  mtt34/mtt21's.
+  is (user's call); design 07 records it as a caveat. **Re-tabled after
+  the ante fix (2026-11-30):** 17,550 flops under the new hashes on the dev
+  box (this is now the mtt13 line store; the lap-3 store is stale and
+  archived). Residual vs R13₃ on it: 0.0257 (OOP 0.022, IP 0.029), up from
+  0.0236, same direction (cos 0.94). Kept R13₃, no lap 4 (user's call):
+  the line model can't reach 0.02 here either.
 - **Lap driver bug (prerequisite for any rerun).** The driver's "tables done"
   line counts jsonl files and never `wait`s on worker PIDs: the mtt13 lap-2
   run exited 0 with all 8 workers dead. Add `wait $pid` + exit checks. Where
@@ -174,7 +177,7 @@ mtt55 10/10 are complete under the **pre-2026-11-28 hashes** (next bullet).
   so every grounded MTT table was solved 1bb short behind (and non-BB lines
   at 8bb went negative). The fix moves the hash of every `mtt*:<line>`
   config: the mtt89/mtt55 stores (~1.6 TB) and the landed mtt34/mtt21/mtt13
-  lap stores are no longer found. Content differs by 1bb behind: negligible
+  lap stores are no longer found (mtt13 regenerated 2026-11-30, see 1a). Content differs by 1bb behind: negligible
   at 55-89bb, material at 21bb and below. Regenerate per rung as compute
   allows, short rungs first; cash rungs (`ante_bb = 0`) are unaffected.
 Every `manifests/lines-*.toml` header still says "Fannable across the box
