@@ -97,6 +97,7 @@ pub type RTable = [[f32; 169]; 2];
 // fallback (mtt8 → mtt13, …) lands when the next rung starts lapping.
 pub fn r_table(ruleset: &str) -> &'static RTable {
     match ruleset {
+        "mtt5" => &crate::r_table_mtt5::R_TABLE,
         "mtt13" => &crate::r_table_mtt13::R_TABLE,
         "mtt21" => &crate::r_table_mtt21::R_TABLE,
         "mtt34" => &crate::r_table_mtt34::R_TABLE,
@@ -351,6 +352,7 @@ mod tests {
     #[test]
     fn r_table_is_per_ruleset() {
         // No table holds a NaN, so == is exact.
+        assert!(r_table("mtt5") == &crate::r_table_mtt5::R_TABLE);
         assert!(r_table("mtt13") == &crate::r_table_mtt13::R_TABLE);
         assert!(r_table("mtt21") == &crate::r_table_mtt21::R_TABLE);
         assert!(r_table("mtt34") == &crate::r_table_mtt34::R_TABLE);
@@ -361,6 +363,7 @@ mod tests {
         assert!(r_table("mtt34") != r_table("mtt55"));
         assert!(r_table("mtt21") != r_table("mtt34"));
         assert!(r_table("mtt13") != r_table("mtt21"));
+        assert!(r_table("mtt5") != r_table("mtt13"));
     }
 
     #[test]

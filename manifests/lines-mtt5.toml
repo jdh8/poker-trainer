@@ -1,0 +1,86 @@
+# Grounded-line tier (design doc 08): every mtt5 flop line with displayed
+# arrival mass on the landed chart (R5_4, `export-range --ruleset mtt5`
+# reprints the ranking), each solved across all 1,755 canonical flops. At 5bb
+# nearly every hand ends preflop: the twenty lines together carry 6.0% of
+# hands to a flop, each solve takes seconds, and the store is ~82 GB.
+
+[[runs]]
+from = "mtt5:r3-f-f-f-f-c"  # (pot 7.5bb, mass 0.80%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:f-r3-f-f-f-c"  # (pot 7.5bb, mass 0.64%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:f-f-r3-f-f-c"  # (pot 7.5bb, mass 0.49%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:f-f-f-r2.5-f-c"  # (pot 6.5bb, mass 0.47%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:r3-f-c-f-f-f"  # (pot 8.5bb, mass 0.46%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:r3-c-f-f-f-f"  # (pot 8.5bb, mass 0.43%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:r3-f-f-c-f-f"  # (pot 8.5bb, mass 0.43%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:f-r3-f-c-f-f"  # (pot 8.5bb, mass 0.42%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:f-f-r3-c-f-f"  # (pot 8.5bb, mass 0.41%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:f-r3-c-f-f-f"  # (pot 8.5bb, mass 0.38%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:f-f-f-r3-f-c"  # (pot 7.5bb, mass 0.35%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:r3-f-f-f-c-f"  # (pot 8.0bb, mass 0.28%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:f-r3-f-f-c-f"  # (pot 8.0bb, mass 0.18%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:f-f-r3-f-c-f"  # (pot 8.0bb, mass 0.10%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:f-f-f-r3-c-f"  # (pot 8.0bb, mass 0.06%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:f-f-f-r2.5-c-f"  # (pot 7.0bb, mass 0.05%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:f-f-f-f-r3-c"  # (pot 7.0bb, mass 0.03%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:f-f-r2.5-f-f-c"  # (pot 6.5bb, mass 0.03%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:f-r2.5-f-f-f-c"  # (pot 6.5bb, mass 0.02%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt5:r2.5-f-f-f-f-c"  # (pot 6.5bb, mass 0.01%)
+flops = "all-iso-flops"
+

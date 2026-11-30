@@ -526,6 +526,24 @@ deliberately changed. Custom local rulesets are gitignored wholesale.
   direction (cos 0.94), and the fix itself moved G by 0.0087. R13₃ kept,
   no lap 4 (user's call, 2026-11-30).
 
+  **mtt5 laps 1-4 (2026-11-27..12-01): landed on R5₄ above the bar.**
+  Laps ran after the ante fix on the dev box, on every line with displayed
+  flop mass (`manifests/lines-mtt5.toml`, 19-21 lines as the chart moved).
+  Lap 1 warm-started from R13₃ and measured 0.1985 (full tables): OOP big
+  pairs and IP suited connectors want R near 1 at 5bb. Laps 2-4 were
+  steering laps on every 11th flop (stride 11 reads the lap-1 store's G
+  within 0.010 rms; stride 10 aliases the suit-pattern order and misses by
+  0.049) and measured 0.0722 (α = 0.55), 0.0434 (α = 0.88 = 1/(1 − gain))
+  and 0.0418 (α = 1, gain ≥ 0). That is a stall: the R₃ → R₄ line model
+  bottoms at 0.033. A full re-table of the lap-4 chart (20 lines × 1,755
+  flops) reads **0.0330** (OOP 0.015, IP 0.044; unshrunk 0.035), 0.009
+  under its steering read. What is left is IP broadway offsuits (KQo, KJo,
+  KTo, QJo, K8o) and TT, whose G sits ~0.1 below R. **Landed as is (user's
+  rule, 2026-11-30: a stall stops the loop).** The chart is settling: lap
+  3 → 4 collapsed TV 0.069 (laps 1 → 2 → 3: 0.111, 0.132), mostly opening
+  fringe (97s, J9s) and the responses to 3x opens. R5₄ is
+  `r_table_mtt5.rs`, and its chart is `data/preflop/mtt5`.
+
   **Plan (agreed 2026-10-14).**
   1. **mtt89 first, the flagship.** Iterate full laps calibrated on mtt89's
      own ten lines only: re-solve the mtt89 chart under R_k, rebuild the

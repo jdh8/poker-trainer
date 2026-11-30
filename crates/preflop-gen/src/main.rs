@@ -19,6 +19,7 @@ mod r_table;
 mod r_table_mtt13;
 mod r_table_mtt21;
 mod r_table_mtt34;
+mod r_table_mtt5;
 mod r_table_mtt55;
 
 use clap::{Parser, Subcommand};
