@@ -15,8 +15,8 @@ through P12 are all done. CLI drills (`pot-odds`, `texture`, `gto`, `range`,
 (`solve-gen gen|solve|tables|serve`, protocol v2); the reach-pruned table
 store with suit-isomorphic lookup (design 08); the preflop MCCFR solver plus
 32 solved rulesets (design 07); the per-ruleset R-loop converged and landed
-for mtt89, mtt55, mtt34, mtt21 (mtt13 landed 2026-11-27 at 0.024 and mtt5
-2026-12-01 at 0.033, both above the bar, see 1a); the value net at 1.8-3.4% pot on all five
+for mtt89, mtt55, mtt34, mtt21 (mtt13 landed 2026-11-27 at 0.024, mtt5
+2026-12-01 at 0.033 and mtt8 2026-12-05 at 0.073, all above the bar, see 1a); the value net at 1.8-3.4% pot on all five
 curated formations (design 09, parked); the Pages flop lookup with the
 release-asset transport (design 10). The curated all-1755 table tier and the
 texture-25 / starter-8 solution library are complete.
@@ -110,6 +110,14 @@ cash).
   0.0330 (OOP 0.015, IP 0.044); leftover is IP broadway offsuits and TT.
   Its store (20 lines × 1,755 flops, ~82 GB, post-ante-fix hashes) is the
   mtt5 line store on the dev box's bulk store.
+- **mtt8: LANDED 2026-12-05 on lap 4, above the bar.** Laps 1-5 measured
+  0.2185 / 0.1324 / 0.0917 / 0.0727 / 0.0846 (all on a stride-11 flop
+  sample); lap 5 regressed, a stall, so the loop stopped (user's rule) and
+  the best lap landed. The full lap-4 re-table reads 0.0727 (OOP 0.089, IP
+  0.052), the loosest landing on the ladder, and the chart is still moving
+  between laps (collapsed TV ~0.1). Leftover: OOP A8o/KJo and JJ-AA, IP
+  88/99 and A9o/KQo/KJs. Its store (51 lines × 1,755 flops, ~529 GB,
+  post-ante-fix hashes) is the mtt8 line store on the dev box's bulk store.
 - **Lap driver bug (prerequisite for any rerun).** The driver's "tables done"
   line counts jsonl files and never `wait`s on worker PIDs: the mtt13 lap-2
   run exited 0 with all 8 workers dead. Add `wait $pid` + exit checks. Where
@@ -132,7 +140,7 @@ cash).
   step: salvage `chartdiff.py`, `chartev.py`, `macro.py`, `resid.py`,
   `rho.py`, `lapsize.py` and a fixed one-box lap driver into `scripts/`, so
   the loop no longer depends on a directory outside the repo.
-- **Remaining MTT rungs: mtt8, mtt144, then mtt-hu{3..55}.** No R of
+- **Remaining MTT rungs: mtt144, then mtt-hu{3..55}.** No R of
   their own; `crates/preflop-gen/src/icm.rs:96-104` falls through to mtt89's
   table. Each rung = a `lines-<id>.toml` manifest (only mtt-hu34 has one) +
   1-5 laps of ~17,550 flops + calibration. Depth moves R measurably
@@ -203,7 +211,6 @@ both stale (section 5); on the dev box run unstrided, all-1755 is done.
   (`lines-cash-hu34.toml` 6 lines, `lines-mtt-hu34.toml` 4 lines); the old
   fleet-store copies were foreign-hash and are unreachable. ~17,550 solves total;
   mtt-hu34 should get its own R first. mtt-hu34 outranks cash-hu34.
-- **mtt8 line store** only materialises once its R-loop lands (1a).
 - **Curated tier never got the <=2-button sizing map** (712dc31):
   `src/texture.rs:73` `specialize()` skips formations without `:` so curated
   hashes stay valid. Upgrade = drop the guard and regen all-1755 for the five

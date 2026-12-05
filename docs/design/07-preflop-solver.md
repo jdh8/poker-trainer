@@ -544,6 +544,33 @@ deliberately changed. Custom local rulesets are gitignored wholesale.
   fringe (97s, J9s) and the responses to 3x opens. R5₄ is
   `r_table_mtt5.rs`, and its chart is `data/preflop/mtt5`.
 
+  **mtt8 laps 1-5 (2026-12-01..12-05): landed on R8₄ above the bar.**
+  Laps ran after the ante fix on the dev box, on every line with displayed
+  flop mass (`manifests/lines-mtt8.toml`, 39-53 lines as the chart moved),
+  all five as steering laps on every 11th flop. Lap 1 warm-started from
+  R13₃ and measured 0.2185 (OOP 0.265, IP 0.159): R13₃ runs high at 8bb,
+  with OOP AA-TT at R 1.5-1.7 against G 1.05-1.13. Lap 2 (α = 0.55)
+  measured 0.1324 and undershot (gain +0.08, cos 0.86). Lap 3 (α = 1,
+  R8₃ = G8₂) measured 0.0917 and overshot (gain −0.17, cos −0.25): the
+  residual flipped sign, so the zero was bracketed between R8₂ and R8₃.
+  Lap 4 took the line-model zero, R8₄ = R8₂ + 0.64·(R8₃ − R8₂), and
+  measured 0.0727 (predicted 0.0656). Lap 5 (α = 0.90 from R8₄) measured
+  0.0846, worse than lap 4, overshooting again (gain −0.34, cos −0.23).
+  That is a stall: the R₄ → R₅ line model bottoms at 0.055. The loop
+  stopped and the best lap, R8₄, lands. A full re-table of the lap-4 chart
+  (51 lines × 1,755 flops, 0 skipped) reads **0.0727** (OOP 0.089, IP
+  0.052; unshrunk 0.074), the same as its steering read to four digits
+  (the sides moved by 0.003-0.004). What is left: OOP A8o/KJo at R
+  0.75-0.80 against G 1.05, OOP JJ-AA at R 1.13-1.20 against G 1.02-1.08,
+  IP 88/99 at R 1.06 against G 0.93-0.97, and IP A9o/KQo/KJs with G
+  0.09-0.12 above R. **Landed as is (user's rule, 2026-11-30: a stall
+  stops the loop).** This is the loosest landing on the ladder (mtt13
+  0.024, mtt5 0.033), and unlike mtt5 the chart is not settling: collapsed
+  TV between successive lap charts ran 0.136, 0.156, 0.095 (lap 3 → 4)
+  and 0.116 (lap 4 → 5), and the live line count swung with it (46, 53,
+  39, 51, 43). R8₄ is `r_table_mtt8.rs`, and its chart is
+  `data/preflop/mtt8`.
+
   **Plan (agreed 2026-10-14).**
   1. **mtt89 first, the flagship.** Iterate full laps calibrated on mtt89's
      own ten lines only: re-solve the mtt89 chart under R_k, rebuild the

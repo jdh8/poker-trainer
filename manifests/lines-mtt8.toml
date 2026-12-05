@@ -1,0 +1,209 @@
+# Grounded-line tier (design doc 08): every mtt8 flop line with displayed
+# arrival mass on the landed chart (R8_4, `export-range --ruleset mtt8`
+# reprints the ranking), each solved across all 1,755 canonical flops. The
+# 51 lines together carry 9.9% of hands to a flop; the store is ~529 GB.
+
+[[runs]]
+from = "mtt8:r2.5-f-f-f-f-c"  # (pot 6.5bb, mass 1.81%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-r2.5-f-f-f-c"  # (pot 6.5bb, mass 1.40%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-f-r2.5-f-c"  # (pot 6.5bb, mass 1.28%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-r2.5-f-f-c"  # (pot 6.5bb, mass 1.18%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-r7.5-f-f-f-f-c"  # (pot 17.5bb, mass 0.30%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-f-r7.5-f-f-f-c"  # (pot 17.5bb, mass 0.29%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-f-f-f-r7.5-f-c"  # (pot 17.0bb, mass 0.27%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-f-f-r7.5-f-f-c"  # (pot 17.5bb, mass 0.26%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-f-f-f-f-r7.5-c"  # (pot 16.5bb, mass 0.22%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-r2.5-f-f-r7.5-f-c"  # (pot 17.0bb, mass 0.20%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-f-f-f-c-f"  # (pot 7.0bb, mass 0.19%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-f-r2.5-r7.5-f-c"  # (pot 17.0bb, mass 0.19%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-r2.5-r7.5-f-f-f-c"  # (pot 17.5bb, mass 0.19%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-r2.5-f-r7.5-f-c"  # (pot 17.0bb, mass 0.18%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-r2.5-f-r7.5-f-f-c"  # (pot 17.5bb, mass 0.17%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-r2.5-f-f-f-r7.5-c"  # (pot 16.5bb, mass 0.16%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-f-r2.5-f-r7.5-c"  # (pot 16.5bb, mass 0.12%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-f-f-c-x"  # (pot 3.0bb, mass 0.12%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-r2.5-f-f-r7.5-c"  # (pot 16.5bb, mass 0.12%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-r2.5-r7.5-f-f-c"  # (pot 17.5bb, mass 0.12%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-r2.5-f-f-c-f"  # (pot 7.0bb, mass 0.12%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-r2.5-f-c-f"  # (pot 7.0bb, mass 0.12%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-f-f-c-f-f"  # (pot 7.5bb, mass 0.11%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-f-c-f-f-f"  # (pot 7.5bb, mass 0.09%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-c-f-f-f-f"  # (pot 7.5bb, mass 0.09%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-r2.5-f-c-f-f"  # (pot 7.5bb, mass 0.08%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-f-r2.5-c-f"  # (pot 7.0bb, mass 0.08%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-r2.5-c-f-f"  # (pot 7.5bb, mass 0.07%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-r2.5-c-f-f-f"  # (pot 7.5bb, mass 0.06%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-f-f-c-r2.5-c"  # (pot 6.0bb, mass 0.02%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-f-r3-f-c"  # (pot 7.5bb, mass 0.02%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-r3-f-f-c"  # (pot 7.5bb, mass 0.02%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r3-f-f-f-f-c"  # (pot 7.5bb, mass 0.02%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-r3-f-f-f-c"  # (pot 7.5bb, mass 0.02%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-r7.5-f-f-c-f-f"  # (pot 19.5bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-r7.5-f-f-f-c-f"  # (pot 19.0bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-f-r7.5-f-f-c-f"  # (pot 19.0bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-r2.5-r7.5-f-f-c-f"  # (pot 19.0bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-r2.5-r7.5-f-c-f-f"  # (pot 19.5bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-f-f-r7.5-f-c-f"  # (pot 19.0bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-f-r7.5-f-c-f-f"  # (pot 19.5bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-r2.5-f-r7.5-f-c-f"  # (pot 19.0bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-r7.5-f-c-f-f-f"  # (pot 20.0bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-f-r7.5-c-f-f-f"  # (pot 20.0bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-f-f-r7.5-c-f-f"  # (pot 19.5bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:r2.5-r7.5-c-f-f-f-f"  # (pot 20.0bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-r2.5-f-r7.5-c-f-f"  # (pot 19.5bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-r2.5-r7.5-c-f-f"  # (pot 19.5bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-r2.5-r7.5-c-f-f-f"  # (pot 20.0bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-r2.5-r7.5-f-c-f"  # (pot 19.0bb, mass 0.01%)
+flops = "all-iso-flops"
+
+[[runs]]
+from = "mtt8:f-f-f-f-c-r2.5-r7.5-c"  # (pot 16.0bb, mass 0.01%)
+flops = "all-iso-flops"
+

@@ -21,6 +21,7 @@ mod r_table_mtt21;
 mod r_table_mtt34;
 mod r_table_mtt5;
 mod r_table_mtt55;
+mod r_table_mtt8;
 
 use clap::{Parser, Subcommand};
 use std::path::{Path, PathBuf};

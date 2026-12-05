@@ -98,6 +98,7 @@ pub type RTable = [[f32; 169]; 2];
 pub fn r_table(ruleset: &str) -> &'static RTable {
     match ruleset {
         "mtt5" => &crate::r_table_mtt5::R_TABLE,
+        "mtt8" => &crate::r_table_mtt8::R_TABLE,
         "mtt13" => &crate::r_table_mtt13::R_TABLE,
         "mtt21" => &crate::r_table_mtt21::R_TABLE,
         "mtt34" => &crate::r_table_mtt34::R_TABLE,
@@ -353,6 +354,7 @@ mod tests {
     fn r_table_is_per_ruleset() {
         // No table holds a NaN, so == is exact.
         assert!(r_table("mtt5") == &crate::r_table_mtt5::R_TABLE);
+        assert!(r_table("mtt8") == &crate::r_table_mtt8::R_TABLE);
         assert!(r_table("mtt13") == &crate::r_table_mtt13::R_TABLE);
         assert!(r_table("mtt21") == &crate::r_table_mtt21::R_TABLE);
         assert!(r_table("mtt34") == &crate::r_table_mtt34::R_TABLE);
@@ -363,7 +365,8 @@ mod tests {
         assert!(r_table("mtt34") != r_table("mtt55"));
         assert!(r_table("mtt21") != r_table("mtt34"));
         assert!(r_table("mtt13") != r_table("mtt21"));
-        assert!(r_table("mtt5") != r_table("mtt13"));
+        assert!(r_table("mtt5") != r_table("mtt8"));
+        assert!(r_table("mtt8") != r_table("mtt13"));
     }
 
     #[test]
