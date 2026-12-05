@@ -93,6 +93,7 @@ P4–P10 are shipped**; the table is kept for the dependency map.
 | **P11** | Preflop MCCFR solver + solved chart library (6-max, size menus, antes, ICM) — done | L | — | [07](07-preflop-solver.md) |
 | **P12** | Public flop lookup on Pages: quantized table export, release-asset transport, preflop→tables hand-off — done | M | 08 store, 07 charts | [10](10-pages-flop-lookup.md) |
 | — | ICM postflop (solver fork), bunching, multiway postflop | research | — | [06](06-solver-capabilities.md) |
+| — | MTT sparring bot: chart bots at any stack depth (nearest rung in log space), postflop hand-off on stored lines; midpoint rungs below 34bb | proposed 2026-12-05 | 07 charts, 08 store | [11](11-mtt-bot.md) |
 | — | Turn/river value net → depth-limited flop solves (GPU R&D; would cut bulk-gen cost ~10×) — phases a+b shipped: `export-value-corpus` + `train/`; 200-epoch net 2.7–3.4% pot MAE; phase c works on srp-btn-bb: `train/dls.py` depth-limited flop solve with net leaves is 2.7% pot from the full solver on held-out flops after three rounds of off-equilibrium labels (`solve-gen turn-solve`, 490k labels, fleet); follow-up: one joint net (`value-net-offeq6.pt`) serves all five curated formations at 1.8–3.4% pot live; grounded tiers, exploitability and a permissive Rust solver deferred | parked 2026-09-28 | 08 store as corpus | [09](09-value-net.md) |
 
 P4 and P6 were independent and both unblocked most of the rest; P4 was the

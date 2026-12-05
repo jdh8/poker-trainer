@@ -243,6 +243,9 @@ the initial 100M pass; the ~8× smaller SB-only tree already converged as well a
 100M as the old all-limp ladder did at 500M, so 1G is headroom for the rare
 multiway lines.
 
+Measured rung-to-rung chart distance, and a proposal to add midpoint rungs
+below 34bb: [11](11-mtt-bot.md).
+
 ## Node addressing (path grammar)
 
 Tokens `f | c | x | r<to-bb> | ai` joined by `-`; the root is the empty string.
