@@ -173,6 +173,38 @@ min-open instead — `cash8 = [2, 2.5]`, `cash-hu8 = [2, 3]` — where the 2bb o
 the *dominant* size, not the crumb. 3-bet `{3,4}` is untouched (both sizes are
 load-bearing: 3× IP, 4× OOP, §Re-raise menu).
 
+**Short-rung menu check (2026-12-06).** Commercial charts under ~20bb use small
+opens and limps; to test stalled R-loop rungs (`mtt13`, `mtt8`), both were
+re-solved (500M hands each, landed R tables) with `[2, 2.5, 3]`, single-size
+`[2]`/`[2.5]`/`[3]`, `limp_scope = "all"`, and a second `[2.5, 3]` seed (noise
+ruler: <=0.7 mbb/hand seat root EV shift). With `[2, 2.5, 3]`, 2bb takes <=0.2%
+at every seat except `mtt13` BTN (2.4% vs 19.2% at 3bb), opening-seat EVs
+within 0.3 mbb/hand. Under `limp_scope = "all"`, UTG/HJ/CO limp <=0.2% and BTN
+limps 3.0% (`mtt13`) or 0.1% (`mtt8`), limping-seat EVs within noise, while
+infosets grow 5.5x (`mtt13`: 61.7k vs 11.3k) and 7.5x (`mtt8`: 15.9k vs 2.1k).
+Rungs split on size: `mtt13` opens 3bb (12-20% UTG-BTN; 2.5bb 0.5-2.3%), `mtt8`
+2.5bb (6.6-8.7%; 3bb 0.1-0.3%). Single-size root EV deltas vs `[2.5, 3]`
+(mbb/hand):
+
+| Rung | Opens | 6-seat delta range | Note (6-seat sum) |
+| :--- | :--- | :--- | :--- |
+| `mtt13` | `[3]` | -0.9 to +2.3 | free |
+| `mtt13` | `[2.5]` | -35.1 to +0.1 | worst SB (-57) |
+| `mtt13` | `[2]` | -74.1 to -16.9 | worst SB (-170) |
+| `mtt8` | `[2.5]` | -1.4 to +0.2 | free |
+| `mtt8` | `[2]` | -19.1 to -4.1 | worst BB (-49) |
+| `mtt8` | `[3]` | -29.4 to -5.5 | worst BB (-69) |
+
+In the costly variants all six seats lose together, impossible in a
+constant-sum game: per-hero R is not zero-sum and fixes one class R across pot
+sizes (see Caveats), so these deltas are R surplus shrinking ("the model does
+not want this size"), not chips moving or real EV loss. Likewise, R was
+measured only on committed-menu lines, so 2bb opens and non-SB limps use
+borrowed R; settling them needs postflop tables for those lines. Menus stay
+`[2.5, 3]` with `limp_scope = "sb"`: trimming `mtt13` to `[3]` or `mtt8` to
+`[2.5]` is EV-free but changes the chart hash and orphans the rung's postflop
+table store.
+
 ## Re-raise menu — 3-bet `{3, 4}`, multiplier-sized (shipped 2026-07-08)
 
 The ladder ships `threebet_mult = [3, 4]`; the old `[2, 3, 4]` carried a dead
