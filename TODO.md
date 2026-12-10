@@ -23,8 +23,8 @@ texture-25 / starter-8 solution library are complete.
 
 Halted: every further R-loop rung, the half-built cash89 line tier, the
 never-started hu34 tiers, the cash chart re-calibration, and all value-net
-follow-ups. Three landed MTT table stores (mtt34, mtt21, mtt13) are in the
-cold archive (2026-11-27) but not yet merged into the served store.
+follow-ups. mtt13 and mtt34 were re-tabled after the ante fix and are in
+the served store; mtt21's landed store is stale (1a).
 The web's preflop charts and Pages table asset are stale. The
 two fleet-era `poker-worker@` units were disabled 2026-11-07 (section 4,
 first item); their stride drop-ins are inert but still exist.
@@ -93,8 +93,10 @@ cash).
   rung below). mtt89/mtt55 need no recheck. Plan: regenerate each rung's
   line store under the new hashes (needed for lookup anyway), run
   `calibrate-r.py --prior` on it against the landed R, and start a lap only
-  where the residual is over 0.02. mtt13 DONE 2026-11-30 (below); mtt34
-  re-table in flight since 2026-11-30; mtt21 next.
+  where the residual is over 0.02. mtt13 DONE 2026-11-30 (below). mtt34
+  DONE 2026-12-11: re-tabled 17,550 flops, residual 0.0156 vs R34₃
+  (pre-fix 0.0154), under the bar, R34₃ kept, no lap (design 07). mtt21
+  next.
 - **mtt13: LANDED 2026-11-27 on lap 3, above the bar.** Laps 1-3 measured
   0.051 / 0.030 / 0.0236 (bar 0.02); the line model can't reach 0.02
   (best 0.022), and the leftover is low-weight IP trash offsuits. Landed as
@@ -191,7 +193,8 @@ mtt55 10/10 are complete under the **pre-2026-11-28 hashes** (next bullet).
   so every grounded MTT table was solved 1bb short behind (and non-BB lines
   at 8bb went negative). The fix moves the hash of every `mtt*:<line>`
   config: the mtt89/mtt55 stores (~1.6 TB) and the landed mtt34/mtt21/mtt13
-  lap stores are no longer found (mtt13 regenerated 2026-11-30, see 1a). Content differs by 1bb behind: negligible
+  lap stores are no longer found (mtt13 regenerated 2026-11-30, mtt34
+  2026-12-11, see 1a). Content differs by 1bb behind: negligible
   at 55-89bb, material at 21bb and below. Regenerate per rung as compute
   allows, short rungs first; cash rungs (`ante_bb = 0`) are unaffected.
 Every `manifests/lines-*.toml` header still says "Fannable across the box
@@ -375,7 +378,7 @@ shortcuts with a named ceiling; do not "fix" unasked. Grouped:
   a quarter-manifest straight into it. Never stride on a single box.
 - **Merge the converged mtt34 lap-3 and mtt21 lap-4 stores into the served
   store.** Moot since the ante fix (717e59e): their hashes no longer match;
-  regenerate instead (1a, first item). `mtt34-lap3/mtt34_*` (844 GB) and `mtt21-lap4/mtt21_*` (630 GB)
+  regenerate instead (1a, first item; mtt34 done 2026-12-11). `mtt34-lap3/mtt34_*` (844 GB) and `mtt21-lap4/mtt21_*` (630 GB)
   on the bulk store, 10 dirs x 1,757 files each
   (1,755 jsonl + 2 headers, e.g. `header-054c60f2.json` +
   `header-086cf100.json` in `mtt34_f-f-f-f-c-x`), header ranges match

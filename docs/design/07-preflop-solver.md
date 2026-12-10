@@ -521,7 +521,13 @@ deliberately changed. Custom local rulesets are gitignored wholesale.
   converged. The cosine between successive residuals is 0.03, so what's
   left is noise rather than a direction. The largest cells left are OOP
   AQo (≈ 0.08 high) and the light OOP AKo cell (≈ 0.13 low). R34₃ is
-  `r_table_mtt34.rs`, and its chart is `data/preflop/mtt34`.
+  `r_table_mtt34.rs`, and its chart is `data/preflop/mtt34`. Re-solving
+  all 17,550 line tables under the new hashes after the ante fix (717e59e:
+  lines no longer lose 1bb behind) put the residual against R34₃ at 0.0156
+  (OOP 0.015, IP 0.016; unshrunk 0.018), vs 0.0154 pre-fix. The fix
+  shifted G by 0.0034 and left the residual direction unchanged (pre/post
+  cos 0.98). Still under the 0.02 bar, so R34₃ stays with no lap 4
+  (2026-12-11).
 
   **mtt21 laps 1-4 (2026-11-02..11-06): converged on R21₄.** The lines
   are `manifests/lines-mtt21.toml`, the ten most-travelled. Lap 1
