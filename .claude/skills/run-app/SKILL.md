@@ -101,7 +101,8 @@ verification**; the ignored tests below exercise the same path with a tiny
 solve. `--from <ruleset>:<line>` grounds the config in a preflop line.
 
 `scripts/serve-web.sh` — local web viewer against the full table store
-(`--export` refreshes `/srv/var/poker/tables-web` first). Serves on :8000 in
+(`--export` refreshes the `tables-web` export on the bulk store first).
+Serves on :8000 in
 the foreground; for a headless check, background it and curl
 `http://localhost:8000/tables/index.json`.
 
@@ -117,7 +118,7 @@ Run these directly; all read-only:
 
 ```console
 $ cargo run -q -- stats
-11 decisions (/home/jdh8/.local/share/poker-trainer/history.jsonl).
+11 decisions (~/.local/share/poker-trainer/history.jsonl).
   Avg EV loss 0.018bb (ok) | accuracy 91% | blunders 0 (0%)
   bucket          count   avg loss   accuracy   blunders  band
   TopPair             5    0.026bb        80%         0%  ok
@@ -162,7 +163,7 @@ $ { jq -c '{v:2, op:"solve", config:{flop:"td9d6h", config:.config}}' \
     echo '{"op":"node"}'; echo '{"op":"quit"}'
   } | cargo run -q -p solve-gen --release -- serve \
     | jq -c 'if .hands then {player, pot_bb, actions, cached, hands:(.hands|length)} else . end'
-  loaded cached solve /home/jdh8/.cache/poker-trainer/solves/td9d6h-289b7689.bin
+  loaded cached solve ~/.cache/poker-trainer/solves/td9d6h-289b7689.bin
 {"player":"oop","pot_bb":18.0,"actions":["Check","Bet 5.9bb","Bet 13.5bb"],"cached":true,"hands":154}
 {"player":"oop","pot_bb":18.0,"actions":["Check","Bet 5.9bb","Bet 13.5bb"],"cached":null,"hands":154}
 {"ok":true}

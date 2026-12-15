@@ -107,7 +107,7 @@ minutes cold): run `cargo test -- --ignored` only when touching `tree.rs`,
   --transform 's,^data/preflop,data/preflop-web,'`.
 - `data/tables/<formation_dir>/{header-<hash8>.json,<flop>-<hash8>.jsonl}` —
   reach-pruned postflop tables (never committed; `data/tables` is a
-  **symlink to `/srv/var/poker/tables`** on the bulk HDD): flop+turn decision
+  **symlink into the bulk HDD store**, outside the repo): flop+turn decision
   nodes stored line-addressed, river/off-path live-solves. `drill hand` /
   `table --board` prefer a table when present — any suit-isomorphic stored
   flop serves exactly via `src/iso.rs` (design 08) — else the live tree.
@@ -126,9 +126,10 @@ minutes cold): run `cargo test -- --ignored` only when touching `tree.rs`,
   Line tiers queue behind it:
   `manifests/lines-{cash-hu34,cash-hu55,cash89,mtt-hu34,mtt89}.toml`.
   The solver bin cache also lives on the HDD
-  (`~/.cache/poker-trainer/solves → /srv/var/poker/solves`).
+  (`~/.cache/poker-trainer/solves` is a symlink into the same store).
 - `scripts/serve-web.sh` — local web viewer against the full table store
-  (`/srv/var/poker/tables-web`; `--export` refreshes it, `--build` rebuilds
+  (a `tables-web` export on the bulk store; `--export` refreshes it,
+  `--build` rebuilds
   wasm). GitHub Pages serves the committed `data/tables-web` tier plus the
   grounded lines that `scripts/publish-tables-web.sh` uploads as the
   `tables-web` release asset (design 10; ~52 MB/line, 900 MB budget).

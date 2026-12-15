@@ -103,8 +103,8 @@ The tables pipeline has its own tier system with different rules:
 - `manifests/all-1755.toml` — every canonical flop × the 5 formations. With
   the trainer's iso lookup (`src/iso.rs`) that is complete instant coverage
   of all 22,100 flops. ~200-300 s per flop under idle priority → **4-6 idle
-  days and ~20-80 GB per formation** (data/tables symlinks to
-  `/srv/var/poker/tables`; resume = the flop's `.jsonl` exists).
+  days and ~20-80 GB per formation** (data/tables symlinks into the
+  bulk HDD store; resume = the flop's `.jsonl` exists).
 - **Always pass `--no-save-bins` on manifest tables runs** — a solver save is
   0.65-12 GB per flop, and the full tier would write 10+ TB of cache:
 

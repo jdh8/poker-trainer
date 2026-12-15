@@ -114,14 +114,14 @@ The fleet is N boxes → `--stride N`, one distinct offset each (example: 3):
 
 | offset | host | notes |
 | --- | --- | --- |
-| 0 | main box (has `/srv`) | writes straight to `/srv`; mops up skipped flops |
+| 0 | main box (has the bulk store) | writes straight to it; mops up skipped flops |
 | 1 | worker A | local/shared `--out`; budget auto-skips flops it can't fit |
 | 2 | worker B | local/shared `--out`; budget auto-skips flops it can't fit |
 
 Each remote already has a checkout at `~/src/poker-trainer` (ranges and
 manifests are committed) — `git pull`, then run. It must pass `--out <dir>`
 (a local disk, or a big shared volume if the worker has one): the default
-`data/tables` symlink to `/srv` only exists on the main box.
+`data/tables` symlink into the bulk store only exists on the main box.
 
 ```sh
 # On each worker (offset 1..N-1), in ~/src/poker-trainer: git pull, then —
@@ -133,13 +133,14 @@ systemd-run --user --scope -p MemoryMax=50% \
     --manifest manifests/all-1755.toml --no-save-bins \
     --stride 3 --offset 1 --out ~/poker-tables
 
-# On the main box (offset 0), same manifest, --out to /srv:
+# On the main box (offset 0), same manifest, default --out (the bulk store):
 scripts/idle-run.sh cargo run -p solve-gen --release -- tables \
   --manifest manifests/all-1755.toml --no-save-bins \
   --stride 3 --offset 0
 ```
 
-Then collect the remotes into `/srv` and run the mop-up pass on the main box:
+Then collect the remotes into the bulk store and run the mop-up pass on the
+main box:
 
 ```sh
 scripts/collect-shards.sh worker-a:poker-tables worker-b:poker-tables

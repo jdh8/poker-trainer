@@ -186,7 +186,7 @@ data in the mix). Error scales with reach mass: labels where one side has
 under one combo of mass sit at 35% pot, mass ≥ 80 at 8–10%. Reading: right
 direction, two orders of magnitude too little data — the equilibrium corpus
 is 3M samples, and CFR's reach space is far larger than the equilibrium
-manifold. Round 2 (`/srv/var/poker/valuenet-offeq/round2.sh`, 300 flops ×
+manifold. Round 2 (`valuenet-offeq/round2.sh` on the bulk store, 300 flops ×
 every 4th iteration ≈ 60k labels, mixed with the equilibrium shard) is the
 scaling test; if the live row keeps tracking label count, the fleet turns
 the labeler loose (a million labels is a day on one 8-core box).
@@ -309,7 +309,7 @@ train ~1 h on the 4070). Roughly in order of value per effort:
    needs nothing from the net today. `dls.py` stays a research tool, the
    labeler and corpus stay for when a new tier or a new stack depth makes
    bulk generation hurt again. Zero cost, nothing lost — the recipe is
-   scripted (`/srv/var/poker/valuenet-offeq/round3.sh`) and documented.
+   scripted (`valuenet-offeq/round3.sh` on the bulk store) and documented.
 
 Ops that go with any choice: re-enable fishnet/shoginet on the two
 workers (disabled 2026-09-26 for the labeling), delete the `~/labels-r{2,3}-*`
@@ -324,7 +324,7 @@ yes; (4) before shipping anything under (5).
 ## Follow-up (1) result (2026-09-27): one net serves all five
 
 Round 3's recipe, once per remaining curated formation
-(`/srv/var/poker/valuenet-offeq/formations/round1.sh`): 300 train flops
+(`valuenet-offeq/formations/round1.sh` on the bulk store): 300 train flops
 each from `value-net-offeq4`'s own reaches, every 4th iteration → 480k
 labels (srp-co 168k, srp-sb 169k, 3bp-bb-btn 101k, 3bp-btn-co 42k — the 3bp
 trees are smaller, so fewer requests per flop); ~4 h of `dls.py` logging
@@ -390,7 +390,7 @@ live. The remaining choices are (2), (4), (5) and (6) above.
 **Decision (2026-09-28): (6), parked.** Every tier the trainer drills is
 solved and stored, and there is no concrete need for off-tree spots, so
 (2), (4) and (5) have nothing to serve yet. `dls.py`, the labeler and the
-round scripts (`/srv/var/poker/valuenet-offeq/{round3.sh,formations/}`)
+round scripts (`valuenet-offeq/{round3.sh,formations/}` on the bulk store)
 stay as they are; `value-net-offeq6.pt` is the checkpoint to resume from.
 Reopen when a new tier or stack depth makes bulk generation hurt, or when
 net-backed spots become a product want — then (4) before (5).

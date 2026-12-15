@@ -86,8 +86,8 @@ element-for-element.
   *multi-box* splits or wider-memory hardware, not for stacking jobs here.
   GPU offload was reviewed and rejected for the same bandwidth/VRAM reasons
   ([09](09-value-net.md)).
-- Storage lives on the bulk HDD: `data/tables → /srv/var/poker/tables` and
-  `~/.cache/poker-trainer/solves → /srv/var/poker/solves` (symlinks; the
+- Storage lives on the bulk HDD: `data/tables` and
+  `~/.cache/poker-trainer/solves` are symlinks into a store there (the
   btrfs `zstd:1` mount compresses the JSONL further). `.gitignore` uses
   `/data/tables` without a trailing slash so the symlink stays ignored.
 - Always idle-wrapped, one job at a time
@@ -129,7 +129,8 @@ Pages serves the committed texture-25 `data/tables-web` tier plus the 21
 highest-mass grounded lines from the `tables-web` release asset
 ([10](10-pages-flop-lookup.md)); the rest of the store (the other grounded
 lines, the all-1755 curated tier) is local-only. `scripts/serve-web.sh`
-stages `/srv/var/poker/tables-web` (`export-tables-web --out`, rerun with
+stages a `tables-web` export on the bulk store (`export-tables-web --out`,
+rerun with
 `--export` as generation lands) and serves on :8000. The tables browser's
 "Any flop" input canonicalizes via the wasm `canonical_flop` export, finds a
 stored stem in the same class, composes the stored→user suit map in JS, and
@@ -160,6 +161,6 @@ the result exact.
 | one grounded line | 1,755 | ~4–6 days | ~20–70 GB |
 | shipped line tiers (37 lines) | 64,935 | ~5–8 months | ~1.2–2.2 TB |
 
-All resumable, mass-ordered, and interruptible; `/srv` (2.4 TB free at
+All resumable, mass-ordered, and interruptible; the bulk store (2.4 TB free at
 adoption, zstd-compressed) absorbs the full ledger. Trim the line manifests
 rather than letting the queue run past what you actually drill.
