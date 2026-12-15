@@ -34,7 +34,7 @@
 /web/preflop
 /web/tables
 
-# Value-net training harness (design doc 09): the corpus lives on /srv, the
+# Value-net training harness (design doc 09): the corpus lives on bulk storage, the
 # venv and checkpoints are local artifacts.
 /train/.venv
 /train/*.pt
