@@ -1,12 +1,16 @@
 # TODO
 
-Hand-off ledger. Development halted 2026-11-07 for lack of compute. The
-former worker fleet is no longer available; the single dev box (16 threads,
-62 GB, an HDD bulk store for tables and solves) is the only machine left.
-Everything below that says "compute" means weeks on the dev box, not hours
-on a fleet.
+Hand-off ledger. Development halted 2026-11-07 for lack of compute and resumed
+2026-11-23 on a new four-worker fleet (three from 11-23, a fourth from 11-26).
+The dev box (16 threads, 62 GB, HDD bulk store for tables and solves) is now
+the sync hub and final store, solving only flops that failed or were skipped
+on every worker. Host names, memory budgets, and fleet run procedure are in
+untracked `CLAUDE.local.md`, kept out of this public file on purpose.
+The halt-era passages below were revised 2026-12-16; a 17,550-flop tier takes
+roughly three days on the fleet (estimate from mtt34 rates, about 360 flops/h
+summed).
 
-## State as of 2026-11-07
+## State as of 2026-12-16
 
 Shipped (source of truth: parity matrix in `docs/design/00-overview.md`): P4
 through P12 are all done. CLI drills (`pot-odds`, `texture`, `gto`, `range`,
@@ -21,13 +25,15 @@ curated formations (design 09, parked); the Pages flop lookup with the
 release-asset transport (design 10). The curated all-1755 table tier and the
 texture-25 / starter-8 solution library are complete.
 
-Halted: every further R-loop rung, the half-built cash89 line tier, the
-never-started hu34 tiers, the cash chart re-calibration, and all value-net
-follow-ups. mtt13, mtt34 and mtt21 were re-tabled after the ante fix and
-are in the served store (1a).
-The web's preflop charts and Pages table asset are stale. The
-two fleet-era `poker-worker@` units were disabled 2026-11-07 (section 4,
-first item); their stride drop-ins are inert but still exist.
+Since the 2026-11-23 resumption: mtt13, mtt5 and mtt8 landed (all above the
+bar, 1a); mtt13, mtt34 and mtt21 were re-tabled after the ante fix and are in
+the served store. In flight: the mtt55 re-table, started 2026-12-16 on the
+fleet, with mtt89 staged behind it (1b). Not started: the remaining MTT rungs
+(mtt144, the mtt-hu ladder), the rest of the half-built cash89 tier, the hu34
+tiers, the cash chart re-calibration, and every value-net follow-up (parked).
+The web's preflop charts and the Pages table asset are stale. The dev box
+still has three fleet-era stride drop-ins (section 4, first item); the units
+are disabled.
 
 ## How to resume
 
@@ -54,28 +60,43 @@ first item); their stride drop-ins are inert but still exist.
    symlink to the bulk-store tables directory outside the repo (`readlink
    data/tables`; a fresh
    checkout without it writes tables into the repo). Expected dirs there:
-   `srp-*`/`3bp-*` (curated, 1,779 jsonl each), `mtt89_*` 10, `mtt55_*` 10,
-   `cash-hu55_*` 7, `cash89_*` 10 (partial, section 1b); grounded line dirs
+   `srp-*`/`3bp-*` (curated, 1,779 jsonl each), `mtt34_*` 10, `mtt21_*` 10,
+   `mtt13_*` 10, `mtt8_*` 51, `mtt5_*` 20, `cash-hu55_*` 7, `cash89_*` 10
+   (partial, section 1b), `mtt55_*`/`mtt89_*` absent until re-tabled (1b); grounded line dirs
    carry two `header-<hash8>.json` (rainbow vs non-rainbow sizing map). The
    resume gate is `solve-gen tables` itself: a flop whose
    `<flop>-<hash8>.jsonl` exists prints `Cached, skipping`; a hash that moved
    (chart or R changed) re-solves everything, so check the header names first.
-4. Generation rules: never bare, always `scripts/idle-run.sh cargo run -p
-   solve-gen --release -- tables --manifest manifests/<tier>.toml
-   --no-save-bins`; one job at a time (a second concurrent solve does not
-   pay: memory-bandwidth-bound); on the dev box add `--max-mem 44`;
-   limped-pot flops need 18-26 GB. Never `--stride/--offset` on a single box
-   (no other box shares the manifest). Multi-hour jobs run as `systemd-run
-   --user` units, never as a session background task. Measured dev-box
-   throughput: 76 s/flop on mtt34
-   `r3-c` (26.7 h for 1,257 flops, 1x16t idle-run, `--max-mem 44`, 2026-10-31;
-   first flop 92 s), so one 17,550-flop lap or one 10-line tier is 15-16 days.
+4. Generation rules: never bare. On the fleet, each worker runs the
+   `poker-worker@<manifest>` systemd user unit (idle scheduling class built
+   in) with a per-host drop-in setting `--no-save-bins`, a `--max-mem` pinned
+   under the unit's `MemoryMax` (the auto budget reads MemAvailable, not the
+   cgroup cap), `--stride/--offset` for that host's weighted share, and a
+   local `--out`. Hash check before any run: every worker must print the same
+   `<flop>-<hash8>` as the dev box for one flop of the manifest (`solve-gen
+   tables --flop 2c5dAh --from <ruleset:line> --max-mem 0.001 --no-save-bins
+   --out $(mktemp -d)`), else its output is orphaned; a stray gitignored
+   `data/preflop/*/charts.jsonl` on a worker moves the hash. One job at a
+   time per box (a second concurrent solve does not pay:
+   memory-bandwidth-bound). Each flop's need is measured before allocating
+   and an over-budget flop prints `SKIPPED:` and is left for a bigger box;
+   measured 2026-12-16: limped pots need 12.8 GB (rainbow) to 15.8 GB
+   (two-tone) at 55bb and 16.6 GB at 89bb (rainbow), other lines 3-9 GB. When the stride pass ends: merge the
+   worker stores onto the largest worker and rerun there unstrided (mop-up;
+   the `.jsonl` gate skips finished flops), then `scripts/collect-shards.sh`
+   to the dev box. The dev box solves only what every worker skipped: full
+   manifest, no stride, `--max-mem 44`, under `scripts/idle-run.sh` in a
+   `systemd-run --user` unit, never as a session background task. Throughput:
+   the fleet summed about 360 flops/h on mtt34, so a 17,550-flop tier is two
+   to three days plus the mop-up; the dev box alone measured 76 s/flop
+   (15-16 days per tier). Host specifics: `CLAUDE.local.md`.
 5. Restart rule (user's, 2026-10): after the user stops a long job, do not
-   auto-restart it, arm a timer or tripwire, or plan its resume; the user
-   starts it. Nothing on the dev box should auto-resume: the two
-   `poker-worker@` units were disabled 2026-11-07 (section 4, first item),
-   but their stride drop-ins still exist and must be deleted before any
-   resume.
+   auto-restart it, arm a timer or tripwire, or plan its resume. The rule
+   covers the fleet too: the user starts jobs, and worker units are started,
+   never enabled, unless the user wants them to survive a reboot. On the dev
+   box the `poker-worker@` unit is disabled and three stale stride drop-ins
+   still exist (section 4, first item): delete or rewrite them before reusing
+   those instance names.
 6. Commit directly to `main`. Never commit under `data/solutions/`,
    `data/tables/`; never hand-edit generated data.
 
@@ -122,37 +143,37 @@ cash).
   between laps (collapsed TV ~0.1). Leftover: OOP A8o/KJo and JJ-AA, IP
   88/99 and A9o/KQo/KJs. Its store (51 lines × 1,755 flops, ~529 GB,
   post-ante-fix hashes) is the mtt8 line store on the dev box's bulk store.
-- **Lap driver bug (prerequisite for any rerun).** The driver's "tables done"
-  line counts jsonl files and never `wait`s on worker PIDs: the mtt13 lap-2
-  run exited 0 with all 8 workers dead. Add `wait $pid` + exit checks. Where
-  the pieces are (none under version control): the fleet lap drivers
-  (`mtt13-lap2.sh` plus every other `*-lapN.sh`) and the calibration driver
-  `poker-mtt13-lap1-logs/calib/run.sh` are in the former-fleet sync (section
-  4; lap 2 never reached calibration, so `poker-mtt13-lap2-logs/` has no
-  `calib/`; one `calib/run.sh` per lap under the other `poker-*-logs/`);
-  `resid.py` per lap dir (e.g. `mtt13-lap1/resid.py`) and `chartdiff.py`
-  (top level, also under `lap4/`) are in the lap tooling kept outside the
-  repo.
-- **Lap tooling census** (the lap tooling kept outside the repo):
-  `chartdiff.py`, `chartev.py`, `macro.py`, `lapsize.py`, `rho.py`,
-  `fan.sh`, `run.sh`, `sample.sh`, `sample-old.sh`, `chartdiff-all.txt`,
+- **Lap driver bug: fixed in the current driver.** The old fleet drivers
+  (`mtt13-lap2.sh` and the other `*-lapN.sh`, in the former-fleet sync,
+  section 4) never waited on worker PIDs and are retired. The current driver
+  is `lap.sh` (in the lap tooling kept outside the repo, used for mtt5 and
+  mtt8): it waits on every worker PID and fails on a dead one; it takes a
+  ruleset, an optional flop-sample stride for steering laps (use 11 on
+  all-iso-flops, 10 aliases the suit-pattern period), an optional solved
+  chart to reuse, and regenerates `manifests/lines-<ruleset>.toml` from
+  `export-range`. A steering-lap residual carries about 0.01 sampling noise,
+  so a landing needs a full re-table. Still not under version control.
+- **Lap tooling census** (the lap tooling kept outside the repo): `lap.sh`,
+  `chartdiff.py`, `chartev.py`, `macro.py`, `lapsize.py`, `rho.py`, `fan.sh`,
+  `run.sh`, `sample.sh`, `sample-old.sh`, `chartdiff-all.txt`,
   `chartev-all.txt`, `macro.txt`, `Rinf_pooled.npy`, `archive/` (hash lists),
   `{old,others,new}` + `.hashes` + `r1-sources.txt` (the df8e0ae
-  reproduction), per-lap dirs `mtt{55,34,21,13}-lap*` and `lap2..lap5`.
-  `scripts/` holds only `calibrate-r.py`, `collect-shards.sh`, `idle-run.sh`,
-  `poker-*.service`, `publish-tables-web.sh`, `serve-web.sh`. First resume
-  step: salvage `chartdiff.py`, `chartev.py`, `macro.py`, `resid.py`,
-  `rho.py`, `lapsize.py` and a fixed one-box lap driver into `scripts/`, so
-  the loop no longer depends on a directory outside the repo.
+  reproduction), per-lap dirs `mtt{55,34,21,13}-lap*` and `lap2..lap5`,
+  per-ruleset dirs for mtt5 and mtt8, and `*-retable` dirs for mtt13/21/34.
+  `scripts/` holds `calibrate-r.py`, `collect-shards.sh`, `idle-run.sh`,
+  `poker-*.service`, `publish-tables-web.sh`, `rung-distance.py`,
+  `serve-web.sh`. Open step: salvage `lap.sh`, `resid.py`, `chartdiff.py`,
+  `chartev.py`, `macro.py`, `rho.py`, `lapsize.py` into `scripts/`, so the
+  loop no longer depends on a directory outside the repo.
 - **Remaining MTT rungs: mtt144, then mtt-hu{3..55}.** No R of
   their own; `crates/preflop-gen/src/icm.rs:96-104` falls through to mtt89's
   table. Each rung = a `lines-<id>.toml` manifest (only mtt-hu34 has one) +
   1-5 laps of ~17,550 flops + calibration. Depth moves R measurably
   (|G34-G55| 0.043, |G21-G34| 0.031, |G13-G21| 0.049), so rungs cannot be
   pooled; short rungs are push/fold-dominated and may end in one lap.
-  **Caveat (mtt13):** every rung under 20bb (mtt8, mtt5, mtt-hu{13,8,5,3},
-  the short cash rungs) will likely stall just above 0.02 on low-weight
-  boundary cells, as mtt13 did. Land once the line model can't reach the
+  **Caveat (mtt13):** every rung under 20bb (mtt-hu{13,8,5,3}, the short
+  cash rungs) will likely stall above 0.02 on low-weight boundary cells, as
+  mtt13, mtt8 and mtt5 did. Land once the line model can't reach the
   bar, and record the residual and chart TV (design 07 Caveats).
 - **Cash rulesets (all 17 cash*/cash-hu*) still ground on the old
   uncalibrated charts.** The 2026-09-28 calibrated re-solve is parked on
@@ -186,31 +207,36 @@ Current store (the bulk-store directory behind the `data/tables` symlink):
 curated srp-*/3bp-* complete (1,779 jsonl each incl. 24 manifest-order
 twins); cash-hu55 7/7 complete under current hashes (every grounded dir
 carries the two post-712dc31 sizing-map headers, so the earlier "regen of
-lines-{cash-hu55,cash89,mtt89} pending" note is closed). mtt89 10/10 and
-mtt55 10/10 are complete under the **pre-2026-11-28 hashes** (next bullet).
+lines-{cash-hu55,cash89,mtt89} pending" note is closed); under post-ante-fix
+hashes: mtt34, mtt21, mtt13 10 lines each, mtt5 20, mtt8 51, all 1,755 flops
+per line; mtt55 and mtt89 absent (next bullet); cash89 partial (below).
 
-- **Every MTT line store is stale since the 2026-11-28 ante fix.**
+- **Two MTT line stores are still missing since the 2026-11-28 ante fix.**
   `line_commitment_bb` used to subtract the 1bb ante from both flop players'
   stacks, but preflop-gen bets every seat from the full post-ante `stack_bb`,
   so every grounded MTT table was solved 1bb short behind (and non-BB lines
   at 8bb went negative). The fix moves the hash of every `mtt*:<line>`
-  config: the mtt89/mtt55 stores (~1.6 TB) and the landed mtt34/mtt21/mtt13
-  lap stores are no longer found (mtt13 regenerated 2026-11-30, mtt34
-  2026-12-11, mtt21 2026-12-16, see 1a). Content differs by 1bb behind: negligible
-  at 55-89bb, material at 21bb and below. Regenerate per rung as compute
-  allows, short rungs first; cash rungs (`ante_bb = 0`) are unaffected.
-Every `manifests/lines-*.toml` header still says "Fannable across the box
-fleet (--stride/--offset ...)" and "Queue AFTER manifests/all-1755.toml":
-both stale (section 5); on the dev box run unstrided, all-1755 is done.
+  config, making every pre-fix MTT line store stale. Regenerated since: mtt13
+  (2026-11-30), mtt34 (2026-12-11), and mtt21 (2026-12-16); mtt5 and mtt8
+  were built after the fix. Remaining: mtt55 (re-table running on the fleet
+  since 2026-12-16) and mtt89 (staged behind it). Their pre-fix stores were
+  removed from the dev box; the landed laps survive only in cold archive.
+  Until collected, `--from mtt55:...` and `--from mtt89:...` live-solve.
+  Neither needs an R recheck (content differs by 1bb behind, negligible at
+  55-89bb). Cash rungs (`ante_bb = 0`) are unaffected.
+Seven of the eleven `manifests/lines-*.toml` headers still say "Queue AFTER
+manifests/all-1755.toml" (stale: all-1755 is done) and "Fannable across the
+box fleet (--stride/--offset ...)" (true again, though it points at the old
+fleet section of `docs/shared-machine-data-gen.md`; section 5).
 
 - **cash89 tier half-built** (`manifests/lines-cash89.toml`): 3 lines at
   1755, `f-r3-f-f-f-c` at 1708, six lines at 877-878 (`f-f-f-f-c-x`,
   `f-f-f-f-c-r3-c`, `f-f-f-r3-c-f`, `f-f-r3-f-c-f`, `r2.5-f-f-f-f-c`,
   `r3-f-f-f-f-c`). The other halves were solved under foreign hashes (a stray
   `charts.jsonl` on a worker) and purged 2026-10-14. ~5,300 flops left, the
-  resume gate skips done flops. Do NOT resume via the (disabled 2026-11-07)
-  `poker-worker@lines-cash89` unit: its inert stride drop-in still walks only
-  `--stride 4 --offset 3` (section 4). Low priority: moot if the
+  resume gate skips done flops. Do NOT resume via an existing
+  `poker-worker@lines-cash89` drop-in: the ones left on the dev box and two
+  workers carry stale strides (section 4). Low priority: moot if the
   cash charts get re-calibrated first (hashes move again).
 - **cash-hu34 and mtt-hu34 tiers: zero tables.** Manifests exist
   (`lines-cash-hu34.toml` 6 lines, `lines-mtt-hu34.toml` 4 lines); the old
@@ -366,34 +392,19 @@ shortcuts with a named ceiling; do not "fix" unasked. Grouped:
 
 ## 4. Ops and infra loose ends
 
-- **Fleet-era systemd units: disabled 2026-11-07.**
-  `poker-worker@lines-mtt89.service` and `poker-worker@lines-cash89.service`
-  were ENABLED (WantedBy default.target) until then; both are now disabled
-  and none is running. The stride drop-ins under the user systemd dir are
-  inert but still exist, delete them before any resume:
-  `poker-worker@lines-mtt89.service.d/stride.conf` ran `solve-gen tables
-  --manifest manifests/lines-mtt89.toml --no-save-bins --max-mem 44 --stride 4
-  --offset 1 --out <served store>`; `poker-worker@lines-cash89.service.d/`
-  `--stride 4 --offset 3`; a third drop-in for the dev box's residue unit
-  `--stride 4 --offset 2` (residue manifest that no longer exists on main).
-  The `--out` pointed at the served store, so a re-enabled unit would write
-  a quarter-manifest straight into it. Never stride on a single box.
-- **Merge the converged mtt34 lap-3 and mtt21 lap-4 stores into the served
-  store.** Moot since the ante fix (717e59e): their hashes no longer match;
-  regenerate instead (1a, first item; mtt34 done 2026-12-11, mtt21 2026-12-16). `mtt34-lap3/mtt34_*` (844 GB) and `mtt21-lap4/mtt21_*` (630 GB)
-  on the bulk store, 10 dirs x 1,757 files each
-  (1,755 jsonl + 2 headers, e.g. `header-054c60f2.json` +
-  `header-086cf100.json` in `mtt34_f-f-f-f-c-x`), header ranges match
-  today's `export-range` (verified on `f-f-f-f-c-x`). Until moved into the
-  served store, `drill hand --from mtt34:...` and `table --from
-  mtt21:...` live-solve. Re-verify hashes against the landed
-  `r_table_mtt34.rs` / `r_table_mtt21.rs` before moving: with main built,
-  `cargo run -p solve-gen --release -- tables --manifest
-  manifests/lines-mtt34.toml --out <bulk store>/mtt34-lap3 --no-save-bins
-  --max-mem 1 | grep -c "Cached, skipping"` must print 17550 (the cached
-  gate runs before the memory check, so a mismatched flop prints `SKIPPED`
-  instead of solving); same for mtt21 against `<bulk store>/mtt21-lap4`.
-  Then mv/rsync. No solver compute.
+- **Stale stride drop-ins on the dev box and two workers.** On the dev box,
+  `poker-worker@.service` is linked but disabled, with nothing running; three
+  drop-ins remain from the old fleet (`lines-mtt89`, `lines-cash89`, and a
+  per-box residue instance), all with old strides and `--out` pointing at the
+  served store, so starting one would write a partial manifest straight into
+  it. Delete them before any dev-box run; the dev box runs unstrided. Two
+  workers still carry an old `lines-cash89` drop-in with a stale stride;
+  rewrite before reusing that instance name. The `lines-mtt89` drop-ins on
+  the workers were rewritten 2026-12-16.
+- **Merge the mtt34 lap-3 and mtt21 lap-4 stores: closed (not owed).** The
+  ante fix (717e59e) moved their hashes; both rungs were re-tabled instead
+  (mtt34 2026-12-11, mtt21 2026-12-16, see 1a) and are in the served store.
+  The old lap stores are off the bulk store and live only in cold archive.
 - **Web data is stale on all three stages; refresh together.** (a)
   `data/preflop-web/` is the 7a94edf snapshot and differs from `data/preflop/`
   for every ruleset, including the landed mtt89/55/34/21 charts, so the
@@ -447,9 +458,8 @@ shortcuts with a named ceiling; do not "fix" unasked. Grouped:
   in `git branch --merged main`. `git worktree remove` + `git branch -d`
   both. Only `calibrated-charts` (7a94edf) is a real unmerged branch.
 - **Bulk-store housekeeping (user decides; never delete unasked):**
-  `mtt34-lap2` (842 GB, superseded non-converged lap),
   `tables-release` + `tables-web` + `tables-web.tar` (stale exports),
-  the archive staging dir (empty), `solves/` (582 GB, 132 bins) with 7 stray bins
+  the archive staging dir (empty), `solves/` (563 GB, 125 bins) with 7 stray bins
   (~20.6 GB) under 5 unknown config hashes 900b4438 f55543b1 8deb4b44
   906488c0 b00c5fc1 (`2ckh6d-906488c0` 10.8 GB, `thtd3c-8deb4b44` 8.2 GB,
   `td9d6h-b00c5fc1` + `ts9s6h-b00c5fc1` 0.53 GB each, `ah7c2d-900b4438`,
@@ -457,12 +467,14 @@ shortcuts with a named ceiling; do not "fix" unasked. Grouped:
   files (`data/solutions/2ckh6d-906488c0-*`, `thtd3c-8deb4b44-*`) belonging
   to no manifest. Proven remove-after-upload path: the tables cold-archive
   script on the bulk store.
-- **Fleet scripts have no target.** `scripts/collect-shards.sh`,
-  `scripts/poker-worker@.service` (fleet-store `--out`),
-  `scripts/poker-train@.service` (fleet GPU-host paths), `--stride/--offset`
-  fan-out, and the claim-aware gate note in
-  `docs/shared-machine-data-gen.md:162-180` are dormant until a fleet
-  returns. Retire or mark historical (and see the disabled units above).
+- **Fleet scripts are in use again; one is not.** `scripts/collect-shards.sh`,
+  `scripts/poker-worker@.service`, and the `--stride/--offset` fan-out serve
+  the new fleet (per-host drop-ins override `ExecStart` and `--out`; the unit
+  file's own comments and default `--out` still describe the old fleet
+  store). `scripts/poker-train@.service` has no target (the GPU host is
+  gone): retire or mark historical. The claim-aware gate note in
+  `docs/shared-machine-data-gen.md:162-180` stays dormant: the worker stores
+  do not share a filesystem.
 - **calibrate-r.py df8e0ae re-check: closed 2026-10-14**, not owed. The
   rebuilt store reproduced df8e0ae to 5e-5 (`{old,others,r1-sources.txt}`
   in the lap tooling kept outside the repo), and
@@ -472,18 +484,19 @@ shortcuts with a named ceiling; do not "fix" unasked. Grouped:
 ## 5. Docs lag
 
 - `CLAUDE.md`: "Three `#[ignore]` tests" (five in root + two in preflop-gen);
-  "exact for MTT" hand-off claim (false until preflop-web refresh); "R-loop
-  laps now run off-main" on the former worker fleet (gone).
-- `docs/design/00-overview.md`: add a "halted 2026-11-07" status line.
+  "exact for MTT" hand-off claim (false until the preflop-web refresh).
+- `docs/design/00-overview.md`: add a "halted 2026-11-07, resumed
+  2026-11-23" status line.
 - `docs/design/01-tree-protocol.md`: accurate; but the consumer comment at
   `src/trainer.rs:1032` still says "protocol v1 carries no range weights".
 - `docs/design/02-solution-library.md:3-4,66-69`: says all-1755 has no
   manifest (it does) and `export-range` is unbuilt (it is: `src/main.rs:353`,
   `src/ground.rs:41`).
-- `docs/design/07-preflop-solver.md`: 07:515 still describes laps
-  on the former worker fleet at 8 jobs x 64 threads (~400 flops/h, ~2 days
-  per lap): that fleet is gone, the user had moved to 8x32, and the only box
-  is the dev box at 76 s/flop (15-16 days per lap).
+- `docs/design/07-preflop-solver.md`: 07:630 still describes laps on the
+  former fleet at 8 jobs x 64 threads (~400 flops/h, ~2 days per lap) and
+  names a retired host. That fleet is gone; laps now run on the four-worker
+  fleet (about 360 flops/h summed, two to three days per full lap; steering
+  laps use a stride-11 flop sample).
 - `docs/design/08-instant-flops.md`: status line (08:3) predates the halt;
   queued tiers (08:117-119) name only cash-hu34/cash-hu55/mtt-hu34 plus
   cash89/mtt89 (mtt55/34/21/13 manifests exist); "shipped line tiers (37
@@ -496,13 +509,16 @@ shortcuts with a named ceiling; do not "fix" unasked. Grouped:
   inside `valuenet-offeq.tar.zst` in cold archive.
 - `docs/design/10-pages-flop-lookup.md:19`: the hu34 tiers it lists as
   living only on the fleet store are gone.
-- `docs/shared-machine-data-gen.md:94-160`: fleet section is historical.
-- `manifests/lines-*.toml` headers (all eight): "Fannable across the box
-  fleet (--stride/--offset ...)" and "Queue AFTER manifests/all-1755.toml"
-  are stale; on the dev box run unstrided, all-1755 is complete.
+- `docs/shared-machine-data-gen.md:94-160`: the fleet section describes the
+  old fleet (equal stride, mop-up on the main box). The method (stride, local
+  `--out`, collect, mop-up) is in use again; the split is now weighted by box
+  speed and the mop-up runs on the largest worker, not the main box.
+- `manifests/lines-*.toml` headers (seven of eleven): "Queue AFTER
+  manifests/all-1755.toml" is stale (complete); "Fannable across the box
+  fleet" is true again.
 - `.claude/skills/solution-library/SKILL.md:119-120`: lists the line tiers as
-  `lines-{cash-hu34,cash-hu55,cash89,mtt-hu34,mtt89}.toml` "queued behind
-  the formations"; mtt55/34/21/13 manifests exist and the fleet is gone.
+  `lines-{cash-hu34,cash-hu55,cash89,mtt-hu34,mtt89}.toml` "queued behind the
+  formations"; manifests for mtt55/34/21/13/8/5 exist too.
 - `README.md`: "phases 0-10" omits P11/P12; "two-crate workspace" (three);
   web reads `data/preflop-web/` not `data/preflop/`; `broad-95` tier does not
   exist; architecture table lacks `preflop`, `postflop_table`, `iso`,
