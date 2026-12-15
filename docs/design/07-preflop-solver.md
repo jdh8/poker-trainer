@@ -543,6 +543,12 @@ deliberately changed. Custom local rulesets are gitignored wholesale.
   trash offsuits (94o, T5o: R ≈ 0.75–0.80, G ≈ 0.70). Lesson: once two
   laps bracket the fixed point, interpolating between them beats another
   α step. R21₄ is `r_table_mtt21.rs`, and its chart is `data/preflop/mtt21`.
+  Re-solving all 17,550 line tables under the new hashes after the ante fix
+  (717e59e: lines no longer lose 1bb behind) put the residual against R21₄
+  at 0.0154 (OOP 0.016, IP 0.015; unshrunk 0.018), vs 0.0153 pre-fix. The
+  fix shifted G by 0.0046 and left the residual direction unchanged
+  (pre/post cos 0.96). Still under the 0.02 bar, so R21₄ stays with no lap
+  5; the re-solved tables are now the served mtt21 store (2026-12-16).
 
   **mtt13 laps 1-3 (2026-11-06..11-27): landed on R13₃ above the bar.**
   The lines are `manifests/lines-mtt13.toml`. Lap 1 warm-started from R21₄
