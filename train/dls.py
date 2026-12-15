@@ -15,6 +15,7 @@ decision node's strategy) from the solver's.
 
 import argparse
 import json
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -344,7 +345,9 @@ def compare(dls, stored):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tables", default="/srv/var/poker/tables")
+    store = os.environ.get("POKER_STORE")
+    repo_tables = Path(__file__).resolve().parent.parent / "data" / "tables"
+    ap.add_argument("--tables", default=f"{store}/tables" if store else str(repo_tables))
     ap.add_argument("--formation", default="srp-btn-bb", help="curated id, or --from for grounded")
     ap.add_argument("--from", dest="from_", default=None)
     ap.add_argument("--flop", nargs="+", required=True)

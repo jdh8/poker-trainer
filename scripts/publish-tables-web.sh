@@ -15,8 +15,11 @@ cd "$(dirname "$0")/.."
 
 # Pages caps the whole site at 1 GB; wasm + git-tracked data is ~50 MB.
 BUDGET=$((900 * 1000 * 1000))
-STAGE=/srv/var/poker/tables-release
-TAR=/srv/var/poker/tables-web.tar
+# Bulk store: $POKER_STORE, else wherever the data/tables symlink points.
+STORE=${POKER_STORE:-$([[ -L data/tables ]] && dirname "$(readlink -f data/tables)" || true)}
+: "${STORE:?set POKER_STORE, or make data/tables a symlink into the bulk store}"
+STAGE=$STORE/tables-release
+TAR=$STORE/tables-web.tar
 
 # Priority order: cash-hu55 (the site's HU preflop tier), then cash89/mtt89
 # interleaved by arrival mass (manifests/lines-*.toml comments). A prefix

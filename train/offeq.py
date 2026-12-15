@@ -7,7 +7,7 @@
            registered in the corpus.json of --data as its own formation.
 
     uv run offeq.py check labels.jsonl --ckpt value-net-200.pt
-    uv run offeq.py pack labels.jsonl --data /srv/var/poker/valuenet-v2 --name srp-btn-bb.offeq
+    uv run offeq.py pack labels.jsonl --data $POKER_STORE/valuenet-v2 --name srp-btn-bb.offeq
 """
 
 import argparse

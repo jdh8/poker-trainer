@@ -2,10 +2,10 @@
 # Serve the web viewer locally against the FULL table store (design doc 08):
 # the all-1755 / grounded-line exports are far too big for GitHub Pages, so
 # "type any flop" breadth is local-only. Pages keeps the committed
-# data/tables-web tier; this script stages /srv/var/poker/tables-web instead.
+# data/tables-web tier; this script stages $STORE/tables-web instead.
 #
 #   scripts/serve-web.sh              # stage + serve http://localhost:8000
-#   scripts/serve-web.sh --export     # first re-export tables → /srv (slow-ish)
+#   scripts/serve-web.sh --export     # first re-export tables → the store (slow-ish)
 #   scripts/serve-web.sh --build      # first rebuild the wasm pkg
 #
 # The export re-walks every table jsonl (no resume gate), so it's a flag, not
@@ -14,7 +14,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-EXPORT_DIR=/srv/var/poker/tables-web
+# Bulk store: $POKER_STORE, else wherever the data/tables symlink points.
+STORE=${POKER_STORE:-$([[ -L data/tables ]] && dirname "$(readlink -f data/tables)" || true)}
+: "${STORE:?set POKER_STORE, or make data/tables a symlink into the bulk store}"
+EXPORT_DIR=$STORE/tables-web
 for arg in "$@"; do
   case "$arg" in
     --export)
