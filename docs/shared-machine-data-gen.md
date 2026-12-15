@@ -174,8 +174,8 @@ stride at all — each takes the next unclaimed flop, fast boxes naturally do
 more, and a big-memory box naturally absorbs what a small one skipped (a skip
 leaves no claim). A stale `.tmp` from a dead worker ages out on its own. The
 prerequisite is topology, not code: every worker must write the same store
-(dl02 cannot write the NFS pool, the main box does not mount it), so until the
-fleet shares a volume this stays a note. Measured 2026-10-03 (mtt89 rebuild,
+(one worker cannot write the NFS pool, the main box does not mount it), so
+until the fleet shares a volume this stays a note. Measured 2026-10-03 (mtt89 rebuild,
 4-way stride): two 45 GB boxes at `--max-mem 26` skip almost nothing; the tail,
 not the skips, is the waste.
 

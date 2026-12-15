@@ -193,8 +193,8 @@ the labeler loose (a million labels is a day on one 8-core box).
 
 **Round 2 (2026-09-26, fleet).** 300 train flops × every 4th iteration →
 147k requests, 145k labels; the remaining 95k after the local head were
-sharded over dl02 (two processes), jdh8-22, jdh8-24 and zoo under idle-run
-at ~40 labels/s combined (40 min). Fine-tune of `value-net-200` on the
+sharded over the GPU host (two processes), two workers and the dev box
+under idle-run at ~40 labels/s combined (40 min). Fine-tune of `value-net-200` on the
 srp-btn-bb equilibrium shard + both off-equilibrium shards, 10 epochs:
 
 | labels in the fine-tune | live root EV MAE (6 val flops) | fit on own off-eq labels | off-eq labels, unseen flops |
@@ -273,7 +273,7 @@ train ~1 h on the 4070). Roughly in order of value per effort:
 2. **Grounded tiers** (the `--from <ruleset>:<line>` store: rake, 34/55/89bb
    stacks, 27 line dirs). Different shape of work: the rake inputs make it
    IN_DIM 2709, so it is a train-from-scratch on the v2 corpus (206 GB, HDD:
-   copy to dl02's SSD and use its 4090, or subsample), then per-tier label
+   copy to the GPU host's SSD and use its 4090, or subsample), then per-tier label
    rounds. A few days. Buys: the thing the trainer actually drills; also the
    only way to learn whether rake/stack generalise or fragment. Do (1)
    first — it is the cheap rehearsal of the same loop.
@@ -311,10 +311,10 @@ train ~1 h on the 4070). Roughly in order of value per effort:
    bulk generation hurt again. Zero cost, nothing lost — the recipe is
    scripted (`/srv/var/poker/valuenet-offeq/round3.sh`) and documented.
 
-Ops that go with any choice: re-enable fishnet/shoginet on jdh8-22/24
-(disabled 2026-09-26 for the labeling), delete the `~/labels-r{2,3}-*`
+Ops that go with any choice: re-enable fishnet/shoginet on the two
+workers (disabled 2026-09-26 for the labeling), delete the `~/labels-r{2,3}-*`
 copies on the workers, and decide whether cash-hu34/mtt-hu34 (785 GB, NFS
-only) come to zoo.
+only) come to the dev box.
 
 Recommendation: (1) now, because it is cheap and settles the
 single-net-vs-per-config question that (2) and (5) both depend on; then
