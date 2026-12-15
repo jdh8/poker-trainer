@@ -476,7 +476,7 @@ deliberately changed. Custom local rulesets are gitignored wholesale.
   defend percentage holds. By the chart-space rule as stated — only the
   marginal classes move — mtt89's R loop is done. Where the next rung's
   lap reads its chart diff, 0.03 is the floor and the macro table
-  (`macro.py` on the calibration zoo) is the ruler.
+  (`macro.py`, in the lap tooling kept outside the repo) is the ruler.
 
   **mtt55 lap 2 (2026-10-24): mtt55 wants its own R.** The confirming lap
   under mtt89's R₅ (17,550 flops, its own ten lines) gives
@@ -626,9 +626,11 @@ deliberately changed. Custom local rulesets are gitignored wholesale.
      previous step is ≥ 0 and α = 1/(1 − gain) once it goes negative (lap 4
      above: gain −0.86 → α = 0.54). Stop when the lap's residual is ≲ 0.02 rms
      (about the noise of the check). Calibrate on the worker itself and
-     copy only the converged lap's tables home. Laps run on
-     Compute-Node02 at 8 jobs × 64 threads (benchmarked at ≈ 400 flops/h,
-     so ≈ 2 days per lap; 512 threads beat 256 by ~30%). The last lap's
+     copy only the converged lap's tables home. Laps first ran on a
+     since-retired fleet node at 8 jobs × 64 threads (benchmarked at
+     ≈ 400 flops/h, so ≈ 2 days per lap; 512 threads beat 256 by ~30%);
+     they now run on a four-worker fleet at about 360 flops/h summed, two
+     to three days per full lap. The last lap's
      tables become the store, and its chart and R land on main.
   2. **Then step down the MTT ladder** (mtt55 → mtt34 → …), each rung
      warm-started from the R its deeper neighbour converged to and lapped on

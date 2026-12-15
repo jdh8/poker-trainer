@@ -492,11 +492,6 @@ shortcuts with a named ceiling; do not "fix" unasked. Grouped:
 - `docs/design/02-solution-library.md:3-4,66-69`: says all-1755 has no
   manifest (it does) and `export-range` is unbuilt (it is: `src/main.rs:353`,
   `src/ground.rs:41`).
-- `docs/design/07-preflop-solver.md`: 07:630 still describes laps on the
-  former fleet at 8 jobs x 64 threads (~400 flops/h, ~2 days per lap) and
-  names a retired host. That fleet is gone; laps now run on the four-worker
-  fleet (about 360 flops/h summed, two to three days per full lap; steering
-  laps use a stride-11 flop sample).
 - `docs/design/08-instant-flops.md`: status line (08:3) predates the halt;
   queued tiers (08:117-119) name only cash-hu34/cash-hu55/mtt-hu34 plus
   cash89/mtt89 (mtt55/34/21/13 manifests exist); "shipped line tiers (37
